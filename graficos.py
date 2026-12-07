@@ -138,7 +138,12 @@ def matriz_calor(M: pd.DataFrame, alfa, titulo="Matriz de valores-p ajustados"):
 
 
 def dispersion(x, y, nx="X", ny="Y"):
-    fig = px.scatter(x=x, y=y, trendline="ols", labels={"x": nx, "y": ny})
+    x = np.asarray(x, dtype=float); y = np.asarray(y, dtype=float)
+    fig = go.Figure(go.Scatter(x=x, y=y, mode="markers", name="Observaciones", marker=dict(size=9, color=PALETA[0])))
+    if len(x) > 2 and np.ptp(x) > 0:
+        b, a = np.polyfit(x, y, 1); xs = np.linspace(x.min(), x.max(), 50)
+        fig.add_trace(go.Scatter(x=xs, y=a + b * xs, mode="lines", name=f"y = {a:.4g} + {b:.4g}x", line=dict(color="crimson")))
+    fig.update_layout(xaxis_title=nx, yaxis_title=ny)
     fig.update_layout(title=f"Diagrama de dispersión {ny} vs {nx} con recta de mínimos cuadrados")
     return fig
 

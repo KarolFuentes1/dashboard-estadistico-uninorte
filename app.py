@@ -318,6 +318,8 @@ elif modulo.startswith("4."):
             c1, c2 = st.columns(2)
             a = c1.selectbox("Muestra 1 (x₁)", num_cols, index=max(0, len(num_cols) - 2))
             b = c2.selectbox("Muestra 2 (x₂)", num_cols, index=len(num_cols) - 1)
+            if a == b:
+                st.warning("Seleccione dos columnas diferentes para las muestras pareadas (p. ej., base 05_caudal_rio_Kootenay_pareado.csv)."); st.stop()
             sub = df[[a, b]].dropna(); M = {a: sub[a].to_numpy(float), b: sub[b].to_numpy(float)}
         else:
             M = elegir_muestras("m4", 2, 2)
@@ -377,6 +379,11 @@ elif modulo.startswith("5."):
     diseno = st.radio("Diseño", key="dis5", options=["Grupos independientes (ANOVA / Kruskal-Wallis)", "Muestras relacionadas (Friedman)"], horizontal=True)
     if diseno.startswith("Grupos"):
         M = elegir_muestras("m5", 3)
+        pocos = [k for k, v in M.items() if len(v) < 2]
+        if pocos:
+            st.warning(f"Se omiten grupos con menos de 2 datos: {', '.join(map(str, pocos))}. "
+                       "Sugerencia: use la base 07_caudal_quebradas_Pierce_WA.csv o cuarto_siglo en la base del Nilo.")
+            M = {k: v for k, v in M.items() if len(v) >= 2}
         if len(M) < 3:
             st.info("Seleccione tres o más grupos."); st.stop()
         st.plotly_chart(gr.cajas(M), width="stretch")
@@ -438,6 +445,10 @@ elif modulo.startswith("6."):
     entrada = st.radio("Tipo de entrada", ["Observaciones individuales (dos columnas categóricas)",
                                            "Tabla de contingencia (frecuencias)", "Múltiples proporciones (éxitos y totales)"])
     if entrada.startswith("Observaciones"):
+        if len(cat_cols) < 2:
+            st.warning("Esta base no tiene dos variables categóricas. Use la base 08_fallas_diques_rio_Mississippi.csv "
+                       "o elija «Tabla de contingencia» / «Múltiples proporciones».")
+            st.stop()
         c1, c2 = st.columns(2)
         orden = sorted(cat_cols, key=lambda c: (df[c].nunique(), list(df.columns).index(c)))
         f = c1.selectbox("Variable fila", orden, index=1 if len(orden) > 1 else 0)
@@ -536,8 +547,17 @@ elif modulo.startswith("7."):
 elif modulo.startswith("8."):
     st.header("Módulo 8 · Correlación")
     c1, c2 = st.columns(2)
-    vx = c1.selectbox("Variable X", num_cols, index=num_cols.index(UTILES[0])); vy = c2.selectbox("Variable Y", num_cols, index=num_cols.index(UTILES[-1]))
+    otras = [c for c in num_cols if c != UTILES[0]]
+    vx = c1.selectbox("Variable X", num_cols, index=num_cols.index(UTILES[0]))
+    y_def = UTILES[-1] if UTILES[-1] != vx else (otras[0] if otras else vx)
+    vy = c2.selectbox("Variable Y", num_cols, index=num_cols.index(y_def))
+    if vx == vy or len(num_cols) < 2:
+        st.warning("Seleccione dos variables numéricas DIFERENTES. Sugerencia: use la base "
+                   "06_salinidad_vs_caudal_Pamlico.csv (salinidad vs. caudal de descarga).")
+        st.stop()
     sub = df[[vx, vy]].dropna()
+    if len(sub) < 4 or sub[vx].nunique() < 3 or sub[vy].nunique() < 3:
+        st.warning("Se requieren al menos 4 pares con valores no constantes en ambas variables."); st.stop()
     st.plotly_chart(gr.dispersion(sub[vx], sub[vy], vx, vy), width="stretch")
     alt = selector_alternativa("alt8")
     rho = efecto_especificado("rho8", "ρ verdadero supuesto para la potencia", 0.3)
