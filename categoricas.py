@@ -5,7 +5,7 @@ from scipy import stats
 from statsmodels.stats.proportion import proportion_confint
 from statsmodels.stats.power import GofChisquarePower
 
-from .resultado import ResultadoPrueba, magnitud_v, texto_decision
+from resultado import ResultadoPrueba, magnitud_v, texto_decision
 
 
 def tabla_desde_observaciones(df, fila, col):

@@ -14,13 +14,20 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from motor import (descriptiva as de, supuestos as su, una_muestra as um, dos_muestras as dm,
-                   multiples as mu, categoricas as ca, ajuste as aj, correlacion as co, potencia as po,
-                   graficos as gr)
-from motor.resultado import NOMBRE_ALT
+import sys
 
-RAIZ = Path(__file__).parent
-DATOS = RAIZ / "datos"
+# Funciona tanto con la estructura de carpetas (motor/, datos/, assets/)
+# como con todos los archivos sueltos en la misma carpeta.
+RAIZ = Path(__file__).resolve().parent
+for _ruta in (RAIZ / "motor", RAIZ):
+    if _ruta.exists() and str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
+import descriptiva as de, supuestos as su, una_muestra as um, dos_muestras as dm  # noqa: E402
+import multiples as mu, categoricas as ca, ajuste as aj, correlacion as co  # noqa: E402
+import potencia as po, graficos as gr  # noqa: E402
+from resultado import NOMBRE_ALT  # noqa: E402
+
+DATOS = RAIZ / "datos" if (RAIZ / "datos").exists() else RAIZ
 st.set_page_config(page_title="Dashboard Estadístico – Caudales", page_icon="📊", layout="wide")
 
 # ---------------------------------------------------------------------------
@@ -94,7 +101,7 @@ def efecto_especificado(clave, etiqueta="Tamaño de efecto para la potencia (d d
 # Barra lateral: configuración
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    logo = RAIZ / "assets" / "logo_uninorte.png"
+    logo = next((p for p in (RAIZ / "assets" / "logo_uninorte.png", RAIZ / "logo_uninorte.png") if p.exists()), RAIZ / "x.png")
     if logo.exists():
         st.image(str(logo), width="stretch")
     st.markdown("### ⚙️ Panel de configuración")

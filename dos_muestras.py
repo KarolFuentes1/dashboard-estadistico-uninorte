@@ -5,7 +5,7 @@ from statsmodels.stats.power import TTestIndPower, TTestPower, NormalIndPower
 from statsmodels.stats.proportion import proportion_effectsize, confint_proportions_2indep
 from statsmodels.stats.contingency_tables import mcnemar as sm_mcnemar
 
-from .resultado import (ResultadoPrueba, SIMBOLO, SIMBOLO_H0, criticos, p_desde_dist,
+from resultado import (ResultadoPrueba, SIMBOLO, SIMBOLO_H0, criticos, p_desde_dist,
                         magnitud_d, magnitud_r, texto_decision)
 
 ALTP = lambda a: "two-sided" if a == "two-sided" else "larger"
@@ -114,7 +114,7 @@ def t_pareada(x, y, delta0=0.0, alt="two-sided", alfa=0.05, d_esp=None):
 
 
 def wilcoxon_pareada(x, y, alt="two-sided", alfa=0.05, d_esp=None):
-    from .una_muestra import wilcoxon_una
+    from una_muestra import wilcoxon_una
     d = np.asarray(x, float) - np.asarray(y, float)
     r = wilcoxon_una(d, 0.0, alt, alfa, d_esp)
     r.prueba = "Wilcoxon de rangos con signo (muestras pareadas)"

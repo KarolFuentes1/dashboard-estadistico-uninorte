@@ -6,7 +6,7 @@ from scipy import stats
 from statsmodels.stats.power import FTestAnovaPower
 from statsmodels.stats.multitest import multipletests
 
-from .resultado import ResultadoPrueba, magnitud_eta, texto_decision
+from resultado import ResultadoPrueba, magnitud_eta, texto_decision
 
 
 def _limpiar(grupos: dict):

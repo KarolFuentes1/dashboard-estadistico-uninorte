@@ -4,7 +4,7 @@ from scipy import stats
 from statsmodels.stats.power import TTestPower, NormalIndPower
 from statsmodels.stats.proportion import proportion_confint, proportion_effectsize
 
-from .resultado import (ResultadoPrueba, SIMBOLO, SIMBOLO_H0, criticos, p_desde_dist,
+from resultado import (ResultadoPrueba, SIMBOLO, SIMBOLO_H0, criticos, p_desde_dist,
                         magnitud_d, magnitud_r, texto_decision)
 
 ALT_SM = {"two-sided": "two-sided", "greater": "larger", "less": "smaller"}

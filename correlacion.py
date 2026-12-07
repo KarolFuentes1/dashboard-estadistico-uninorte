@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from .resultado import ResultadoPrueba, SIMBOLO, magnitud_r, criticos, texto_decision
+from resultado import ResultadoPrueba, SIMBOLO, magnitud_r, criticos, texto_decision
 
 
 def _ic_fisher(r, n, alfa, se=None):
